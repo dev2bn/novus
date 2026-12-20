@@ -1,0 +1,1238 @@
+﻿=================== app\globals.css ===================
+@import "tailwindcss";
+
+@theme inline {
+  /* Palette Novus : monochrome, le bleu reste un accent */
+  --color-ink: #090b0e;
+  --color-graphite: #171a20;
+  --color-paper: #f3f3f0;
+  --color-steel: #858990;
+  --color-accent: #4264a0;
+  --color-accent-soft: #8ea3cc;
+
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-display: var(--font-manrope), var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: #ffffff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* --- Grain : texture fine, statique, adaptÃ©e au thÃ¨me de chaque section --- */
+:root {
+  --grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.2 0 0 0 0 0.2 1.6 0 0 0 -0.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.6 0 0 0 -0.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-opacity-light: 0.16;
+  --grain-opacity-dark: 0.12;
+}
+
+[data-theme] {
+  position: relative;
+}
+
+[data-theme]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-size: 240px 240px;
+}
+
+[data-theme="light"]::after {
+  background-image: var(--grain-light);
+  opacity: var(--grain-opacity-light);
+}
+
+[data-theme="dark"]::after {
+  background-image: var(--grain-dark);
+  opacity: var(--grain-opacity-dark);
+}
+/* --- Curseur personnalisÃ© --- */
+html.has-cursor, html.has-cursor * { cursor: none !important; }
+html.has-cursor :is(input:not([type="checkbox"]), textarea) { cursor: text !important; }
+=================== app\layout.tsx ===================
+import { Cursor } from "@/components/animations/Cursor";
+import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono, Manrope } from "next/font/google";
+import "lenis/dist/lenis.css";
+import "./globals.css";
+import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
+import { SmoothScroll } from "@/components/animations/SmoothScroll";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const manrope = Manrope({
+  variable: "--font-manrope",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: "Novus â€” Technology Company",
+    template: "%s Â· Novus",
+  },
+  description:
+    "Novus conÃ§oit, dÃ©veloppe et dÃ©ploie des solutions technologiques qui transforment les idÃ©es en expÃ©riences concrÃ¨tes.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#090b0e",
+  colorScheme: "dark light",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html
+      lang="fr"
+      className={`${geistSans.variable} ${geistMono.variable} ${manrope.variable}`}
+    >
+      <body>
+        <SmoothScroll />
+        <Header />
+        {children}<Cursor />
+        <Footer />
+      </body>
+    </html>
+  );
+}
+=================== app\page.tsx ===================
+import { JunctionBlend } from "@/components/animations/JunctionBlend";
+import { MvetProduct } from "@/components/sections/MvetProduct";
+import { NovusWatermark } from "@/components/animations/NovusWatermark";
+import { Portfolio } from "@/components/sections/Portfolio";
+import { Hero } from "@/components/sections/Hero";
+import { Intro } from "@/components/sections/Intro";
+import { Domains } from "@/components/sections/Domains";
+import { Vision } from "@/components/sections/Vision";
+import { ApproachPreview } from "@/components/sections/ApproachPreview";
+import { ContactCta } from "@/components/sections/ContactCta";
+
+export default function Home() {
+  return (
+    <main>
+      <Hero />
+      <Intro />
+      <Domains />
+      <Portfolio />
+      <div aria-hidden="true" data-fade="fade-to-mvet" className="pointer-events-none relative z-[1] -mt-48 h-48 md:-mt-72 md:h-72" style={{ background: "linear-gradient(to bottom, rgba(14,20,17,0) 0%, rgba(14,20,17,0.013) 7%, rgba(14,20,17,0.049) 14%, rgba(14,20,17,0.104) 21%, rgba(14,20,17,0.175) 29%, rgba(14,20,17,0.259) 36%, rgba(14,20,17,0.352) 43%, rgba(14,20,17,0.45) 50%, rgba(14,20,17,0.55) 57%, rgba(14,20,17,0.648) 64%, rgba(14,20,17,0.741) 71%, rgba(14,20,17,0.825) 79%, rgba(14,20,17,0.896) 86%, rgba(14,20,17,0.951) 93%, rgba(14,20,17,1) 100%)" }} />
+      <MvetProduct />
+      <NovusWatermark />
+      <JunctionBlend />
+      <Vision />
+      <ApproachPreview />
+      <ContactCta />
+    </main>
+  );
+}
+
+=================== components\ui\SectionFade.tsx ===================
+type Props = { to: string; edge?: "top" | "bottom" };
+
+const stops = [0, 0.013, 0.049, 0.104, 0.175, 0.259, 0.352, 0.45, 0.55, 0.648, 0.741, 0.825, 0.896, 0.951, 1];
+
+export function SectionFade({ to, edge = "bottom" }: Props) {
+  const top = edge === "top";
+  const steps = stops
+    .map((a, i) => `color-mix(in srgb, ${to} ${Math.round(a * 100)}%, transparent) ${Math.round((i / (stops.length - 1)) * 100)}%`)
+    .join(", ");
+  return (
+    <div
+      aria-hidden="true"
+      data-sf=""
+      className={`pointer-events-none absolute inset-x-0 z-[1] h-[calc(12rem+1px)] md:h-[calc(18rem+1px)] ${top ? "-top-px" : "-bottom-px"}`}
+      style={{ background: `linear-gradient(to ${top ? "top" : "bottom"}, ${steps})` }}
+    />
+  );
+}
+=================== components\animations\JunctionBlend.tsx ===================
+"use client";
+
+import { useEffect } from "react";
+
+const stops = [0, 0.013, 0.049, 0.104, 0.175, 0.259, 0.352, 0.45, 0.55, 0.648, 0.741, 0.825, 0.896, 0.951, 1];
+
+export function JunctionBlend() {
+  useEffect(() => {
+    const created: HTMLElement[] = [];
+    const hidden: HTMLElement[] = [];
+
+    const build = () => {
+      created.splice(0).forEach((n) => n.remove());
+      const tall = window.matchMedia("(min-width: 768px)").matches;
+      const height = tall ? 288 : 192;
+      const sections = Array.from(document.querySelectorAll<HTMLElement>("main > section"));
+
+      document.querySelectorAll<HTMLElement>("[data-sf], [data-fade]").forEach((n) => {
+        n.style.display = "none";
+        hidden.push(n);
+      });
+
+      for (let i = 1; i < sections.length - 1; i++) {
+        const prev = sections[i];
+        const next = sections[i + 1];
+        const bg = getComputedStyle(next).backgroundColor;
+        if (!bg || bg === "rgba(0, 0, 0, 0)" || bg === "transparent") continue;
+        if (getComputedStyle(prev).position === "static") prev.style.position = "relative";
+
+        const steps = stops
+          .map((a, k) => `color-mix(in srgb, ${bg} ${Math.round(a * 100)}%, transparent) ${Math.round((k / (stops.length - 1)) * 100)}%`)
+          .join(", ");
+        const el = document.createElement("div");
+        el.setAttribute("aria-hidden", "true");
+        el.style.cssText = `position:absolute;left:0;right:0;bottom:-1px;height:${height + 1}px;z-index:1;pointer-events:none;background:linear-gradient(to bottom, ${steps})`;
+        prev.appendChild(el);
+        created.push(el);
+      }
+    };
+
+    build();
+    window.addEventListener("resize", build);
+    return () => {
+      window.removeEventListener("resize", build);
+      created.forEach((n) => n.remove());
+      hidden.forEach((n) => (n.style.display = ""));
+    };
+  }, []);
+
+  return null;
+}
+=================== components\sections\ApproachPreview.tsx ===================
+import { SectionFade } from "@/components/ui/SectionFade";
+import { HoverText } from "@/components/ui/HoverText";
+import { Reveal } from "@/components/animations/Reveal";
+import { TextLink } from "@/components/ui/ButtonLink";
+import { steps } from "@/lib/content/home";
+
+export function ApproachPreview() {
+  return (
+    <section data-theme="light" className="relative bg-paper px-6 pt-28 pb-64 text-ink md:px-12 md:pt-40 md:pb-80">
+      <div className="mx-auto max-w-[1400px]">
+        <Reveal>
+          <p className="font-mono text-xs tracking-[0.25em] text-ink/60 uppercase">05 â€” Notre approche</p>
+        </Reveal>
+
+        <Reveal className="mt-12 max-w-3xl">
+          <HoverText as="h2" className="font-display text-[clamp(1.75rem,3.4vw,3rem)] leading-[1.12] font-semibold tracking-tight">Des solutions rÃ©flÃ©chies et durables.</HoverText>
+        </Reveal>
+
+        <ol className="mt-20 grid gap-x-8 gap-y-12 md:grid-cols-5">
+          {steps.map((step, i) => (
+            <li key={step.title} className="relative border-t border-ink/15 pt-6">
+              <span aria-hidden="true" className="absolute -top-px left-0 h-px w-10 bg-accent" />
+              <Reveal delay={i * 0.08}>
+                <p className="font-mono text-xs text-accent">{String(i + 1).padStart(2, "0")}</p>
+                <p className="font-display mt-8 text-xl font-semibold tracking-tight md:text-2xl">
+                  {step.title}
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-ink/70">{step.text}</p>
+              </Reveal>
+            </li>
+          ))}
+        </ol>
+
+        <Reveal className="mt-16">
+          <TextLink href="/approach" tone="onLight">
+            Voir notre mÃ©thode
+          </TextLink>
+        </Reveal>
+      </div>
+    <SectionFade to="var(--color-graphite)" />
+    </section>
+  );
+}
+=================== components\sections\ContactCta.tsx ===================
+import { HoverText } from "@/components/ui/HoverText";
+import { Reveal } from "@/components/animations/Reveal";
+import { ButtonLink } from "@/components/ui/ButtonLink";
+
+export function ContactCta() {
+  return (
+    <section data-theme="dark" className="bg-graphite px-6 py-28 text-paper md:px-12 md:py-40">
+      <div className="mx-auto max-w-[1400px]">
+        <Reveal>
+          <HoverText as="h2" className="font-display max-w-3xl text-[clamp(2rem,4.6vw,4rem)] leading-[1.06] font-semibold tracking-tight">Construisons ensemble les prochaines possibilitÃ©s.</HoverText>
+        </Reveal>
+
+        <Reveal className="mt-12" delay={0.1}>
+          <ButtonLink href="/contact" tone="onDark">
+            Entrer en contact
+          </ButtonLink>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+=================== components\sections\Domains.tsx ===================
+"use client";
+
+import { SectionFade } from "@/components/ui/SectionFade";
+import { DomainsPattern } from "@/components/sections/DomainsPattern";
+import { HoverText } from "@/components/ui/HoverText";
+import { useState } from "react";
+import Image, { type StaticImageData } from "next/image";
+import { Reveal } from "@/components/animations/Reveal";
+import { domains } from "@/lib/content/home";
+import ia1 from "@/public/images/services/ia-1.jpg";
+import ia2 from "@/public/images/services/ia-2.jpg";
+import dev1 from "@/public/images/services/dev-1.jpg";
+import dev2 from "@/public/images/services/dev-2.jpg";
+
+type Shot = { src: StaticImageData; delay: number; duration: number; offset: string };
+type Preview = { shots?: [Shot, Shot]; label: string; text: string };
+
+// Pour ajouter des images plus tard : ajouter une propriÃ©tÃ© `shots` Ã  l'entrÃ©e du service.
+const previews: Record<number, Preview> = {
+  0: {
+    label: "Intelligence artificielle",
+    text: "Nous concevons des modÃ¨les, des assistants et des automatisations qui prennent en charge les tÃ¢ches rÃ©pÃ©titives, pour que vos Ã©quipes se concentrent sur ce qui compte.",
+    shots: [
+      { src: ia1, delay: 0, duration: 700, offset: "" },
+      { src: ia2, delay: 380, duration: 1000, offset: "mt-10" },
+    ],
+  },
+  1: {
+    label: "DÃ©veloppement logiciel",
+    text: "Applications web et mobiles, plateformes et outils mÃ©tier : des logiciels sur mesure, pensÃ©s pour durer et pour Ã©voluer avec votre activitÃ©.",
+    shots: [
+      { src: dev1, delay: 120, duration: 900, offset: "mt-6" },
+      { src: dev2, delay: 0, duration: 750, offset: "" },
+    ],
+  },
+  2: {
+    label: "Solutions numÃ©riques",
+    text: "Sites, portails, outils internes et plateformes : nous concevons les solutions numÃ©riques qui simplifient le quotidien de votre entreprise et soutiennent sa croissance.",
+  },
+  3: {
+    label: "Digitalisation",
+    text: "Nous accompagnons les entreprises dans leur transition numÃ©rique : processus dÃ©matÃ©rialisÃ©s, outils connectÃ©s et Ã©quipes formÃ©es pour en tirer parti.",
+  },
+};
+
+export function Domains() {
+  const [active, setActive] = useState<number | null>(null);
+  const showPreview = active !== null && active in previews;
+
+  return (
+    <section data-theme="dark" className="relative bg-ink px-6 py-28 text-paper md:px-12 md:py-40">
+      <DomainsPattern />
+      <div className="relative mx-auto grid max-w-[1400px] gap-16 md:grid-cols-12">
+        <Reveal className="md:col-span-4">
+          <p className="font-mono text-xs tracking-[0.25em] text-steel uppercase">
+            02 &mdash; Domaines d&apos;intervention
+          </p>
+          <div className="relative mt-8">
+            <HoverText as="h2" className={`font-display text-[clamp(1.75rem,3.2vw,2.75rem)] leading-[1.12] font-semibold tracking-tight transition-all duration-500 ${
+                showPreview ? "pointer-events-none -translate-y-2 opacity-0" : "opacity-100"
+              }`}
+            >
+              Des expertises au service de vos ambitions.
+            </HoverText>
+            {Object.entries(previews).map(([key, { shots, label, text }]) => {
+              const on = active === Number(key);
+              const textDelay = shots ? 900 : 200;
+              return (
+                <div key={key} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 hidden w-[160%] md:block">
+                  {shots && (
+                    <div className="grid grid-cols-2 items-start gap-3">
+                      {shots.map(({ src, delay, duration, offset }) => (
+                        <div
+                          key={src.src}
+                          style={{
+                            transitionDelay: on ? `${delay}ms` : "0ms",
+                            transitionDuration: on ? `${duration}ms` : "300ms",
+                          }}
+                          className={`overflow-hidden rounded-[3px] bg-graphite transition-all ease-out ${offset} ${
+                            on ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
+                          }`}
+                        >
+                          <Image src={src} alt="" sizes="(min-width: 768px) 60vw, 90vw" quality={100} className="h-auto w-full" />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className={`max-w-md ${shots ? "mt-8" : ""}`}>
+                    <span
+                      style={{ transitionDelay: on ? `${textDelay - 150}ms` : "0ms" }}
+                      className={`block h-px origin-left bg-paper/25 transition-transform duration-1000 ease-out ${
+                        on ? "scale-x-100" : "scale-x-0"
+                      }`}
+                    />
+                    <p
+                      style={{ transitionDelay: on ? `${textDelay}ms` : "0ms" }}
+                      className={`mt-5 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase transition-opacity duration-700 ${
+                        on ? "opacity-100" : "opacity-0"
+                      }`}
+                    >
+                      {label}
+                    </p>
+                    <p className="mt-4 text-sm leading-relaxed text-paper/70 md:text-base">
+                      {text.split(" ").map((word, k) => (
+                        <span key={k} className="mr-[0.3em] inline-block overflow-hidden pb-[0.2em] align-bottom">
+                          <span
+                            style={{ transitionDelay: on ? `${textDelay + 150 + k * 28}ms` : "0ms" }}
+                            className={`inline-block transition-transform duration-700 ease-out ${
+                              on ? "translate-y-0" : "translate-y-full"
+                            }`}
+                          >
+                            {word}
+                          </span>
+                        </span>
+                      ))}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Reveal>
+
+        <ul className="border-b border-paper/10 md:col-span-7 md:col-start-6" onPointerLeave={() => setActive(null)}>
+          {domains.map((domain, i) => (
+            <li key={domain} className="group border-t border-paper/10" onPointerEnter={() => setActive(i)}>
+              <Reveal className="flex items-baseline gap-6 py-6 md:gap-10 md:py-7">
+                <span className="font-mono text-xs text-steel transition-colors duration-500 group-hover:text-white">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="font-display text-xl leading-snug font-medium tracking-tight text-paper/70 transition-all duration-500 group-hover:translate-x-2 group-hover:text-white md:text-2xl">
+                  {domain}
+                </span>
+              </Reveal>
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-col gap-6 border-t border-white/15 pt-8 md:col-span-12 md:mt-52 md:flex-row md:items-center md:justify-between">
+          <p className="text-xs tracking-[0.3em] uppercase opacity-60">Un besoin prÃ©cis ? Voyez comment nous intervenons.</p>
+          <a href="/solutions" className="group inline-flex items-center gap-3 rounded-none border border-white bg-white px-8 py-4 uppercase tracking-[0.15em] text-xs text-sm font-medium text-ink transition-colors duration-300 hover:bg-transparent hover:text-white">
+            DÃ©couvrir nos solutions
+            <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">â†—</span>
+          </a>
+        </div>
+      </div>
+      <SectionFade to="var(--color-paper)" />
+    </section>
+  );
+}
+=================== components\sections\DomainsPattern.tsx ===================
+export function DomainsPattern() {
+  const line = "rgba(255,255,255,0.045)";
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundImage: `linear-gradient(${line} 1px, transparent 1px), linear-gradient(90deg, ${line} 1px, transparent 1px)`,
+          backgroundSize: "72px 72px",
+          maskImage: "radial-gradient(ellipse 70% 60% at 28% 45%, #000 0%, transparent 100%)",
+          WebkitMaskImage: "radial-gradient(ellipse 70% 60% at 28% 45%, #000 0%, transparent 100%)",
+        }}
+      />
+      <svg className="absolute -top-24 -left-40 hidden h-[900px] w-[900px] md:block" viewBox="0 0 900 900" fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="1">
+        <circle cx="450" cy="450" r="440" />
+        <circle cx="450" cy="450" r="330" />
+        <circle cx="450" cy="450" r="220" />
+        <circle cx="450" cy="450" r="110" />
+        <line x1="450" y1="0" x2="450" y2="900" />
+        <line x1="0" y1="450" x2="900" y2="450" />
+      </svg>
+    </div>
+  );
+}
+=================== components\sections\Hero.tsx ===================
+"use client";
+
+import { HoverText } from "@/components/ui/HoverText";
+import { useRef } from "react";
+import Image from "next/image";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import { ButtonLink, TextLink } from "@/components/ui/ButtonLink";
+import { heroImage } from "@/lib/content/assets";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
+
+export function Hero() {
+  const root = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from(".js-in", {
+          opacity: 0,
+          y: 24,
+          duration: 1,
+          stagger: 0.12,
+          ease: "power3.out",
+          delay: 0.1,
+        });
+        gsap.to(".js-bg", {
+          yPercent: 6,
+          ease: "none",
+          scrollTrigger: {
+            trigger: root.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: root }
+  );
+
+  return (
+    <section
+      ref={root}
+      data-theme="dark"
+      className="relative isolate flex min-h-dvh items-end overflow-hidden bg-ink px-6 pt-32 pb-20 text-paper md:px-12 md:pb-28"
+    >
+      {/* Image de fond (parallax lÃ©ger) */}
+      <div aria-hidden="true" className="js-bg absolute inset-x-0 -top-[8%] -z-20 h-[116%]">
+        <Image
+          src={heroImage}
+          alt=""
+          fill
+          sizes="100vw"
+          loading="eager"
+          fetchPriority="high"
+          className="object-cover"
+        />
+      </div>
+
+      {/* Overlay sombre : ajuste bg-ink/60 (0 = image pure, 100 = noir) pour rÃ©gler la lisibilitÃ© */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-ink/60" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-ink/80 via-ink/30 to-transparent" />
+
+      <div className="mx-auto w-full max-w-[1400px]">
+        <div className="max-w-2xl">
+          <p className="js-in font-mono text-xs tracking-[0.25em] text-paper/70 uppercase">
+            Novus â€” Technology Company
+          </p>
+
+          <HoverText as="h1" className="js-in font-display mt-6 text-[clamp(2rem,4vw,3.75rem)] leading-[1.08] font-semibold tracking-tight">Construire les technologies qui ouvrent de nouvelles possibilitÃ©s.</HoverText>
+
+          <p className="js-in mt-6 max-w-lg text-base leading-relaxed text-paper/75 md:text-lg">
+            Nous concevons, dÃ©veloppons et dÃ©ployons des solutions numÃ©riques
+            qui transforment les idÃ©es en expÃ©riences concrÃ¨tes.
+          </p>
+
+          <div className="js-in mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <ButtonLink href="/about" tone="onDark">
+              DÃ©couvrir Novus
+            </ButtonLink>
+            <TextLink href="/solutions" tone="onDark">
+              Explorer nos solutions
+            </TextLink>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+=================== components\sections\Intro.tsx ===================
+import { SectionFade } from "@/components/ui/SectionFade";
+import { IntroPattern } from "@/components/sections/IntroPattern";
+import { HoverText } from "@/components/ui/HoverText";
+import { Reveal } from "@/components/animations/Reveal";
+import { TextLink } from "@/components/ui/ButtonLink";
+import { IntroImage } from "@/components/sections/IntroImage";
+
+export function Intro() {
+  return (
+    <section data-theme="light" className="relative isolate bg-paper px-6 py-28 text-ink md:px-12 md:py-40">
+      <IntroPattern />
+      <div aria-hidden="true" className="js-fondu pointer-events-none absolute inset-x-0 bottom-full z-[2] h-12 bg-linear-to-t from-paper via-paper/55 to-transparent md:h-20" />
+      <div className="mx-auto grid max-w-[1400px] items-center gap-16 md:grid-cols-12">
+        <div className="md:col-span-6">
+          <Reveal>
+            <p className="font-mono text-xs tracking-[0.25em] text-ink/60 uppercase">
+              01 â€” Qui sommes-nous
+            </p>
+            <HoverText as="h2" className="font-display mt-8 text-[clamp(1.5rem,2.4vw,2.25rem)] text-balance leading-[1.12] font-semibold tracking-tight">Une entreprise technologique tournÃ©e vers les possibilitÃ©s.</HoverText>
+          </Reveal>
+
+          <Reveal className="mt-8 max-w-lg" delay={0.1}>
+            <p className="text-base leading-relaxed text-ink/70 md:text-lg">
+              Novus conÃ§oit, dÃ©veloppe et dÃ©ploie des solutions numÃ©riques,
+              logicielles et intelligentes. Notre conviction : une technologie
+              n&apos;a de valeur que si elle est utile, accessible et capable
+              d&apos;Ã©voluer avec ceux qui l&apos;utilisent.
+            </p>
+            <div className="mt-10">
+              <TextLink href="/about" tone="onLight">
+                En savoir plus sur Novus
+              </TextLink>
+            </div>
+          </Reveal>
+        </div>
+
+        <Reveal className="md:col-span-6 md:col-start-7" delay={0.15}>
+          <IntroImage />
+        </Reveal>
+      </div>
+      <SectionFade to="var(--color-ink)" />
+    </section>
+  );
+}
+=================== components\sections\IntroImage.tsx ===================
+"use client";
+
+import { useEffect, useRef, type PointerEvent } from "react";
+import Image from "next/image";
+import gsap from "gsap";
+import { introImage } from "@/lib/content/assets";
+
+const pillars = [
+  ["01", "Conception", "Des solutions utiles"],
+  ["02", "DÃ©veloppement", "Logiciels et IA"],
+  ["03", "DÃ©ploiement", "PrÃªtes Ã  Ã©voluer"],
+];
+
+const mask = "radial-gradient(circle 160px at var(--x) var(--y), black 25%, transparent 100%)";
+
+export function IntroImage() {
+  const area = useRef<HTMLDivElement>(null);
+  const to = useRef<{ x: gsap.QuickToFunc; y: gsap.QuickToFunc } | null>(null);
+
+  useEffect(() => {
+    const el = area.current;
+    if (!el) return;
+    const pos = { x: 0, y: 0 };
+    const apply = () => {
+      el.style.setProperty("--x", `${pos.x}px`);
+      el.style.setProperty("--y", `${pos.y}px`);
+    };
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const vars = { duration: reduced ? 0 : 0.6, ease: "power3", onUpdate: apply };
+    to.current = { x: gsap.quickTo(pos, "x", vars), y: gsap.quickTo(pos, "y", vars) };
+    return () => gsap.killTweensOf(pos);
+  }, []);
+
+  const follow = (e: PointerEvent<HTMLDivElement>, jump = false) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - box.left;
+    const y = e.clientY - box.top;
+    to.current?.x(x, jump ? x : undefined);
+    to.current?.y(y, jump ? y : undefined);
+  };
+
+  return (
+    <div className="rounded-2xl bg-ink/[0.04] p-2 shadow-[inset_0_2px_8px_rgba(0,0,0,0.08),0_1px_0_rgba(255,255,255,0.9)]">
+      <div
+        ref={area}
+        onPointerEnter={(e) => follow(e, true)}
+        onPointerMove={(e) => follow(e)}
+        className="group relative aspect-[16/10] touch-pan-y overflow-hidden rounded-xl bg-graphite select-none"
+      >
+        <Image
+          src={introImage}
+          alt="Novus"
+          fill
+          sizes="(min-width: 768px) 50vw, 100vw"
+          className="object-cover"
+        />
+        <div aria-hidden="true" className="absolute inset-0 bg-black/75 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+        <div
+          aria-hidden="true"
+          style={{ maskImage: mask, WebkitMaskImage: mask }}
+          className="absolute inset-0 flex items-center justify-center bg-white/10 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+        >
+          <span className="font-display text-[clamp(3rem,9vw,8rem)] font-bold tracking-tight text-white">NOVUS</span>
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-xl shadow-[inset_0_6px_24px_rgba(0,0,0,0.3),inset_0_0_0_1px_rgba(0,0,0,0.08)]"
+        />
+        <ul className="absolute inset-x-2 bottom-2 grid grid-cols-3 gap-2 transition-opacity duration-500 group-hover:opacity-0 md:inset-x-4 md:bottom-4">
+          {pillars.map(([number, title, text]) => (
+            <li key={number} className="rounded-lg border border-white/15 bg-black/40 p-2 text-white backdrop-blur-md md:p-4">
+              <span className="font-mono text-[10px] tracking-[0.2em] text-white/60">{number}</span>
+              <p className="font-display mt-1 text-[11px] font-semibold md:text-sm">{title}</p>
+              <p className="mt-1 hidden text-xs text-white/70 lg:block">{text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+=================== components\sections\IntroPattern.tsx ===================
+export function IntroPattern() {
+  const dot = "rgba(11,11,12,0.14)";
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundImage: `radial-gradient(${dot} 1px, transparent 1.5px)`,
+          backgroundSize: "28px 28px",
+          maskImage: "radial-gradient(ellipse 60% 70% at 22% 55%, #000 0%, transparent 100%)",
+          WebkitMaskImage: "radial-gradient(ellipse 60% 70% at 22% 55%, #000 0%, transparent 100%)",
+        }}
+      />
+      <svg className="absolute top-1/2 -left-32 hidden h-[760px] w-[760px] -translate-y-1/2 md:block" viewBox="0 0 760 760" fill="none" stroke="rgba(11,11,12,0.09)" strokeWidth="1">
+        <rect x="120" y="120" width="520" height="520" transform="rotate(12 380 380)" />
+        <rect x="200" y="200" width="360" height="360" transform="rotate(-8 380 380)" />
+        <line x1="0" y1="380" x2="760" y2="380" />
+      </svg>
+    </div>
+  );
+}
+=================== components\sections\MvetProduct.tsx ===================
+"use client";
+
+import { SectionFade } from "@/components/ui/SectionFade";
+import { useRef } from "react";
+import Image from "next/image";
+import { HoverText } from "@/components/ui/HoverText";
+
+const MVET_URL = "https://mvet.tech/";
+const MINT = "#c5dfc5";
+
+const agents = [
+  { name: "Ntoma", image: "/images/mvet/agent-ntoma.jpg", role: "Gestion intelligente des e-mails", text: "Trie votre boÃ®te mail, rÃ©sume, prÃ©pare les rÃ©ponses. Vous validez.", live: true },
+  { name: "Nkare", image: "/images/mvet/agent-nkare.jpg", role: "Budgets et projets", text: "Suivi des factures, des dÃ©penses et des Ã©carts budgÃ©taires.", live: false },
+  { name: "Ntem", image: "/images/mvet/agent-ntem.jpg", role: "Transcription et contenus", text: "RÃ©unions transcrites et transformÃ©es en comptes rendus.", live: false },
+];
+
+const principles = [
+  ["01", "Centralisation", "Tous vos agents dans un seul espace de travail."],
+  ["02", "SpÃ©cialisation", "Une mission prÃ©cise pour chaque agent."],
+  ["03", "Automatisation", "Les tÃ¢ches rÃ©pÃ©titives prises en charge, avec votre validation."],
+];
+
+export function MvetProduct() {
+  const stage = useRef<HTMLDivElement>(null);
+  const tilt = useRef<HTMLDivElement>(null);
+
+  const move = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse" || !stage.current || !tilt.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const b = stage.current.getBoundingClientRect();
+    const px = (e.clientX - b.left) / b.width - 0.5;
+    const py = (e.clientY - b.top) / b.height - 0.5;
+    tilt.current.style.transform = `rotateY(${px * 9}deg) rotateX(${-py * 7}deg)`;
+    stage.current.style.setProperty("--mx", `${(px + 0.5) * 100}%`);
+    stage.current.style.setProperty("--my", `${(py + 0.5) * 100}%`);
+  };
+  const leave = () => {
+    if (tilt.current) tilt.current.style.transform = "rotateY(0deg) rotateX(0deg)";
+  };
+
+  return (
+    <section id="produit" data-theme="dark" className="relative isolate overflow-hidden bg-[#0e1411] px-6 py-28 text-paper md:px-12 md:py-40">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-40 -right-40 -z-10 size-[720px] rounded-full opacity-30 blur-[120px]" style={{ background: `radial-gradient(circle, ${MINT}, transparent 70%)` }} />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ backgroundImage: "linear-gradient(rgba(197,223,197,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(197,223,197,0.035) 1px, transparent 1px)", backgroundSize: "72px 72px", maskImage: "radial-gradient(ellipse 70% 60% at 25% 40%, #000, transparent 100%)", WebkitMaskImage: "radial-gradient(ellipse 70% 60% at 25% 40%, #000, transparent 100%)" }} />
+
+      <div className="mx-auto grid max-w-[1400px] items-center gap-16 md:grid-cols-12">
+        <div className="md:col-span-5">
+          <p className="font-mono text-xs tracking-[0.3em] uppercase opacity-60">04 â€” Notre produit</p>
+
+          <div className="mt-8 flex items-center gap-3">
+            <Image src="/images/mvet/logo.png" alt="" width={72} height={72} className="size-9 object-contain" />
+            <span className="font-display text-lg font-semibold tracking-tight">Mvet.ai</span>
+            <span className="rounded-full border border-white/20 px-3 py-1 text-[0.65rem] tracking-[0.2em] uppercase opacity-70">by Novus</span>
+          </div>
+
+          <HoverText as="h2" className="font-display mt-8 text-[clamp(1.625rem,2.8vw,2.5rem)] leading-[1.12] font-semibold tracking-tight text-balance">
+            Des agents IA qui prennent une part du travail Ã  votre place.
+          </HoverText>
+
+          <p className="mt-5 max-w-md text-sm leading-relaxed text-paper/65 md:text-[0.95rem]">
+            Mvet rÃ©unit des agents spÃ©cialisÃ©s dans un seul espace de travail. Ils analysent, prÃ©parent et exÃ©cutent. Vous gardez la dÃ©cision.
+          </p>
+
+          <div className="mt-10 flex flex-wrap items-center gap-5">
+            <a href={MVET_URL} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-3 rounded-full border px-7 py-3.5 text-sm font-medium text-[#0e1411] transition-colors duration-300 hover:bg-transparent hover:text-white" style={{ background: MINT, borderColor: MINT }}>
+              <span className="transition-colors duration-300 group-hover:text-white">DÃ©couvrir Mvet</span>
+              <span aria-hidden="true" className="transition duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white">â†—</span>
+            </a>
+            <span className="flex items-center gap-2 text-xs text-paper/55">
+              <span className="size-1.5 rounded-full" style={{ background: MINT }} />
+              Ntoma est disponible
+            </span>
+          </div>
+        </div>
+
+        <div ref={stage} onPointerMove={move} onPointerLeave={leave} className="group relative md:col-span-6 md:col-start-7" style={{ perspective: "1400px" }}>
+          <div ref={tilt} className="relative transition-transform duration-300 ease-out will-change-transform" style={{ transformStyle: "preserve-3d" }}>
+            <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#121a16] shadow-[0_50px_100px_-40px_rgba(0,0,0,0.8)]">
+              <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
+                <span className="size-2.5 rounded-full bg-white/15" />
+                <span className="size-2.5 rounded-full bg-white/15" />
+                <span className="size-2.5 rounded-full bg-white/15" />
+                <span className="mx-auto rounded-full bg-white/5 px-4 py-1 text-[0.7rem] text-paper/50">mvet.ai</span>
+              </div>
+              <div className="relative aspect-[1897/957] overflow-hidden">
+                <Image src="/images/mvet/hero.png" alt="AperÃ§u de la plateforme Mvet" fill sizes="(min-width: 768px) 58vw, 100vw" quality={100} className="scale-[1.05] object-cover" />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" style={{ background: "radial-gradient(420px circle at var(--mx,50%) var(--my,50%), rgba(197,223,197,0.14), transparent 60%)" }} />
+              </div>
+            </div>
+
+            <div className="absolute -bottom-8 -left-6 hidden items-center gap-3 rounded-2xl border border-white/10 bg-[#0e1411]/90 py-2 pr-5 pl-2 shadow-2xl backdrop-blur-md md:flex" style={{ transform: "translateZ(80px)" }}>
+              <Image src="/images/mvet/agent-ntoma.jpg" alt="Ntoma" width={112} height={112} className="size-14 rounded-full object-cover" />
+              <div>
+                <p className="font-display text-sm font-semibold">Ntoma</p>
+                <p className="text-[0.7rem] text-paper/60">Votre agent e-mails</p>
+              </div>
+            </div>
+
+            <div className="absolute top-10 -right-4 hidden items-center gap-2 rounded-full border border-white/10 bg-[#0e1411]/90 px-3 py-1.5 text-[0.7rem] shadow-2xl backdrop-blur-md md:flex" style={{ transform: "translateZ(50px)" }}>
+              <span className="size-2 rounded-full bg-[#e5b567]" />
+              RÃ©ponse en attente de validation
+            </div>
+          </div>
+        </div>
+
+        <div className="grid gap-4 md:col-span-12 md:grid-cols-3">
+          {agents.map((a) => (
+            <article key={a.name} className={`group/a relative overflow-hidden rounded-2xl p-7 transition-colors duration-500 ${a.live ? "border border-[#c5dfc5]/40 bg-[#c5dfc5]/[0.06] hover:bg-transparent" : "border border-dashed border-white/15 hover:bg-white/[0.02]"}`}>
+              <div className="flex items-center justify-between">
+                <Image src={a.image} alt="" width={112} height={112} className={`size-14 rounded-full object-cover ${a.live ? "" : "opacity-60 grayscale"}`} />
+                <span className={`rounded-full px-3 py-1 text-[0.65rem] tracking-[0.2em] uppercase ${a.live ? "text-[#0e1411]" : "border border-white/20 text-paper/55"}`} style={a.live ? { background: MINT } : undefined}>
+                  {a.live ? "Disponible" : "BientÃ´t"}
+                </span>
+              </div>
+              <h3 className="font-display mt-6 text-xl font-semibold tracking-tight">{a.name}</h3>
+              <p className="mt-1 text-xs tracking-[0.2em] uppercase opacity-50">{a.role}</p>
+              <p className={`mt-4 text-sm leading-relaxed ${a.live ? "text-paper/75" : "text-paper/50"}`}>{a.text}</p>
+            </article>
+          ))}
+        </div>
+
+        <div className="grid gap-8 border-t border-white/10 pt-10 md:col-span-12 md:grid-cols-3">
+          {principles.map(([n, t, d]) => (
+            <div key={n}>
+              <p className="font-mono text-xs tracking-[0.3em] opacity-40">{n}</p>
+              <p className="font-display mt-3 text-base font-semibold">{t}</p>
+              <p className="mt-1 text-sm text-paper/55">{d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <SectionFade to="var(--color-graphite)" />
+    </section>
+  );
+}
+=================== components\sections\PageIntro.tsx ===================
+import { HoverText } from "@/components/ui/HoverText";
+import type { ReactNode } from "react";
+import { Reveal } from "@/components/animations/Reveal";
+
+type PageIntroProps = {
+  kicker: string;
+  title: string;
+  children?: ReactNode;
+};
+
+export function PageIntro({ kicker, title, children }: PageIntroProps) {
+  return (
+    <section data-theme="dark" className="bg-ink px-6 pt-40 pb-24 text-paper md:px-12 md:pt-48 md:pb-32">
+      <div className="mx-auto max-w-[1400px]">
+        <Reveal>
+          <p className="font-mono text-xs tracking-[0.25em] text-steel uppercase">{kicker}</p>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <HoverText as="h1" className="font-display mt-8 max-w-4xl text-[clamp(2.25rem,5vw,4.5rem)] leading-[1.05] font-semibold tracking-tight">{title}</HoverText>
+        </Reveal>
+        {children && (
+          <Reveal className="mt-10 max-w-xl text-base leading-relaxed text-steel md:text-lg" delay={0.2}>
+            {children}
+          </Reveal>
+        )}
+      </div>
+    </section>
+  );
+}
+=================== components\sections\Portfolio.tsx ===================
+"use client";
+
+import { useRef } from "react";
+import Image from "next/image";
+import { ProjectBackdrop } from "@/components/ui/ProjectBackdrop";
+import { PortfolioShapes } from "@/components/animations/PortfolioShapes";
+import { RevealImage } from "@/components/ui/RevealImage";
+import { PortfolioCta } from "@/components/sections/PortfolioCta";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import { projects } from "@/lib/content/portfolio";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
+
+const title = "Des rÃ©alisations qui parlent dâ€™elles-mÃªmes.".split(" ");
+const layout = [
+  "md:col-span-7",
+  "md:col-span-5 md:mt-56",
+];
+
+export function Portfolio() {
+  const root = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.to(".js-giant", {
+          xPercent: -22,
+          ease: "none",
+          scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: true },
+        });
+
+        gsap.from(".js-w", {
+          yPercent: 115,
+          duration: 1.1,
+          ease: "power4.out",
+          stagger: 0.07,
+          scrollTrigger: { trigger: ".js-head", start: "top 80%" },
+        });
+        gsap.from(".js-head-meta", {
+          y: 20,
+          autoAlpha: 0,
+          duration: 1,
+          ease: "power3.out",
+          stagger: 0.12,
+          scrollTrigger: { trigger: ".js-head", start: "top 80%" },
+        });
+
+        gsap.utils.toArray<HTMLElement>(".js-card").forEach((card) => {
+          const at = { trigger: card, start: "top 82%" };
+          gsap.fromTo(
+            card.querySelector(".js-frame"),
+            { clipPath: "inset(100% 0% 0% 0%)" },
+            { clipPath: "inset(0% 0% 0% 0%)", duration: 1.7, ease: "power4.inOut", scrollTrigger: at }
+          );
+          gsap.fromTo(
+            card.querySelector(".js-img"),
+            { scale: 1.3 },
+            { scale: 1, duration: 2.2, ease: "power3.out", scrollTrigger: at }
+          );
+          gsap.fromTo(
+            card.querySelector(".js-par"),
+            { yPercent: -7 },
+            {
+              yPercent: 7,
+              ease: "none",
+              scrollTrigger: { trigger: card, start: "top bottom", end: "bottom top", scrub: true },
+            }
+          );
+          gsap.from(card.querySelectorAll(".js-meta"), {
+            y: 26,
+            autoAlpha: 0,
+            duration: 1.1,
+            ease: "power3.out",
+            stagger: 0.12,
+            delay: 0.5,
+            scrollTrigger: at,
+          });
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: root }
+  );
+
+  return (
+    <section
+      ref={root} id="portfolio"
+      data-theme="light"
+      className="relative overflow-hidden bg-[#e8e4dc] px-6 py-28 text-ink md:px-12 md:py-44"
+    >
+      <PortfolioShapes />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_45%_at_72%_22%,rgba(255,255,255,0.75),transparent)]"
+      />
+      <div aria-hidden="true" className="pointer-events-none absolute top-16 left-0 select-none md:top-20">
+        <span className="js-giant font-display block text-[clamp(9rem,28vw,28rem)] leading-none font-bold tracking-tighter whitespace-nowrap text-transparent [-webkit-text-stroke:1px_rgba(10,10,10,0.1)]">
+          Portfolio â€” Portfolio
+        </span>
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-[1400px]">
+        <div className="js-head grid gap-10 md:grid-cols-12 md:items-end">
+          <div className="md:col-span-8">
+            <p className="js-head-meta font-mono text-xs tracking-[0.25em] text-steel uppercase">03 &mdash; Portfolio</p>
+            <h2 className="group/t font-display mt-8 text-[clamp(2rem,4.6vw,4rem)] leading-[1.08] font-semibold tracking-tight text-balance">
+              {title.map((word, i) => (
+                <span key={i} className="mr-[0.25em] inline-block overflow-hidden pb-[0.12em] align-bottom transition-opacity duration-700 hover:opacity-100! hover:duration-150 group-hover/t:opacity-35">
+                  <span className="js-w inline-block">{word}</span>
+                </span>
+              ))}
+            </h2>
+          </div>
+          <p className="js-head-meta max-w-xs text-sm leading-relaxed text-ink/60 md:col-span-3 md:col-start-10">
+            Une sÃ©lection de projets conÃ§us et livrÃ©s par Novus.
+          </p>
+        </div>
+
+        <div className="mt-24 grid gap-x-12 gap-y-24 md:mt-32 md:grid-cols-12">
+          {projects.map((project, i) => (
+            <article key={project.name} className={`js-card group relative ${layout[i % layout.length]}`}>
+              <ProjectBackdrop text={project.big} />
+              <a href={project.url} target="_blank" rel="noopener noreferrer" className="block">
+              <div className="js-frame relative aspect-[2/1] overflow-hidden rounded-[3px] bg-graphite shadow-[0_30px_60px_-30px_rgba(0,0,0,0.35)]">
+                <div className="js-par absolute inset-x-0 -top-[10%] h-[120%] transition-[scale] duration-[1800ms] ease-out group-hover:scale-[1.05]">
+                  <div className="js-img absolute inset-0">
+                    <Image
+                      src={project.image}
+                      alt={project.name}
+                      fill
+                      sizes="(min-width: 768px) 100vw, 200vw"
+                      quality={100}
+                      className="object-cover"
+                    />
+                    {project.reveal && <RevealImage src={project.reveal} alt="" />}
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-6 flex items-baseline gap-5">
+                <span className="js-meta font-mono text-xs tracking-[0.2em] text-steel">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <h3 className="js-meta font-display text-xl font-semibold tracking-tight md:text-2xl">{project.name}</h3>
+              </div>
+              <span className="js-meta mt-4 block h-px origin-left bg-ink/25 transition-transform duration-700 ease-out group-hover:scale-x-100 md:scale-x-[0.35]" />
+              </a>
+            </article>
+          ))}
+        </div>
+        <PortfolioCta />
+      </div>
+    </section>
+  );
+}
+=================== components\sections\PortfolioCta.tsx ===================
+import Link from "next/link";
+
+export function PortfolioCta() {
+  return (
+    <Link href="/contact" className="group mx-auto mt-20 flex max-w-4xl flex-col gap-8 rounded-2xl border border-ink/20 bg-ink p-7 text-paper backdrop-blur-md transition-colors duration-500 hover:bg-ink/60 md:flex-row md:items-center md:justify-between md:p-10">
+      <span className="block">
+        <span className="block text-xs tracking-[0.3em] uppercase opacity-60">Votre projet</span>
+        <span className="font-display mt-3 block text-2xl leading-tight font-bold tracking-tight md:text-4xl">
+          Le prochain sur cette page,
+          <span className="block opacity-60">câ€™est le vÃ´tre.</span>
+        </span>
+      </span>
+      <span className="flex shrink-0 items-center gap-4 text-sm font-medium">
+        Parlons de votre projet
+        <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-full border border-current text-lg transition-transform duration-500 group-hover:rotate-45">â†—</span>
+      </span>
+    </Link>
+  );
+}
+=================== components\sections\SolutionsPreview.tsx ===================
+import { SectionFade } from "@/components/ui/SectionFade";
+import { Reveal } from "@/components/animations/Reveal";
+import { TextLink } from "@/components/ui/ButtonLink";
+import { products } from "@/lib/content/site";
+
+export function SolutionsPreview() {
+  const mvet = products[0];
+
+  return (
+    <section data-theme="light" className="relative bg-paper px-6 py-28 text-ink md:px-12 md:py-40">
+      <div className="mx-auto max-w-[1400px]">
+        <Reveal>
+          <p className="font-mono text-xs tracking-[0.25em] text-ink/60 uppercase">03 â€” Nos solutions</p>
+        </Reveal>
+
+        <div className="mt-14 grid gap-16 md:grid-cols-12">
+          <Reveal className="md:col-span-6">
+            <p className="font-mono text-xs tracking-[0.2em] text-accent uppercase">
+              Premier produit de Novus
+            </p>
+            <p className="font-display mt-6 text-[clamp(3.5rem,8vw,7rem)] leading-[0.95] font-semibold tracking-tight">
+              {mvet.name}
+            </p>
+            <p className="mt-8 max-w-md text-base leading-relaxed text-ink/70 md:text-lg">
+              {mvet.summary}
+            </p>
+            <div className="mt-8">
+              <TextLink href="/solutions" tone="onLight">
+                DÃ©couvrir les solutions
+              </TextLink>
+            </div>
+          </Reveal>
+
+          <ul className="border-b border-ink/15 md:col-span-5 md:col-start-8 md:self-end">
+            {mvet.agents.map((agent, i) => (
+              <li key={agent.name} className="border-t border-ink/15">
+                <Reveal className="flex items-baseline justify-between gap-6 py-7" delay={i * 0.08}>
+                  <p className="font-display text-2xl font-semibold tracking-tight md:text-3xl">
+                    {agent.name}
+                  </p>
+                  <p className="text-sm text-ink/60">{agent.role}</p>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <SectionFade to="var(--color-paper)" />
+    </section>
+  );
+}
+=================== components\sections\Vision.tsx ===================
+import { HoverText } from "@/components/ui/HoverText";
+import { SectionFade } from "@/components/ui/SectionFade";
+
+const layers = ["Base", "Suivi", "Rapports", "Automatisation"];
+const chips = ["E-mails", "Factures", "Rapports"];
+
+const pillars = [
+  { n: "01", t: "Des outils qui Ã©voluent avec vous", d: "Nous concevons des outils utiles, qui sâ€™adaptent aux besoins de lâ€™utilisateur au fil du temps. On construit une fois pour amÃ©liorer Ã  vie, au lieu de reconstruire dÃ¨s que le besoin change." },
+  { n: "02", t: "Une automatisation qui assiste", d: "Nous crÃ©ons des environnements productifs, oÃ¹ des outils intelligents assistent lâ€™utilisateur. Ils prennent en charge les tÃ¢ches rÃ©pÃ©titives pour lui permettre de se concentrer sur lâ€™essentiel." },
+];
+
+const css = [
+  ...layers.map((_, i) => `@keyframes vl${i}{0%,${i * 16}%{opacity:0;transform:translateZ(${i * 34 + 150}px)}${i * 16 + 10}%,86%{opacity:1;transform:translateZ(${i * 34}px)}95%,100%{opacity:0;transform:translateZ(${i * 34}px)}}`),
+  ...layers.map((_, i) => `@keyframes vv${i}{0%,${i * 16 + 4}%{opacity:0}${i * 16 + 10}%,86%{opacity:1}95%,100%{opacity:0}}`),
+  ...chips.map((_, i) => `@keyframes vc${i}{0%{left:0;opacity:0}8%{opacity:1}62%{opacity:1}78%{left:calc(100% - 150px);opacity:0}100%{left:calc(100% - 150px);opacity:0}}`),
+  "@keyframes vp{0%,100%{opacity:.4;transform:scale(1)}50%{opacity:1;transform:scale(1.7)}}",
+  "@keyframes vd{0%{transform:translateX(0)}100%{transform:translateX(-60px)}}",
+  "@media (prefers-reduced-motion:reduce){.vis-a{animation:none!important;opacity:1!important}.vis-a[style*=left]{left:0!important}}",
+].join("");
+
+function Waves() {
+  const paths = Array.from({ length: 16 }, (_, i) => {
+    const y = 60 + i * 34;
+    return `M-100 ${y} C 250 ${y - 70}, 520 ${y + 70}, 800 ${y} S 1250 ${y - 60}, 1540 ${y + 10}`;
+  });
+  return (
+    <svg className="vis-a absolute inset-x-0 bottom-0 h-[70%] w-[110%]" style={{ animation: "vd 28s ease-in-out infinite alternate" }} viewBox="0 0 1440 640" preserveAspectRatio="none" fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="1">
+      {paths.map((d, i) => <path key={i} d={d} strokeOpacity={0.35 + (i / 16) * 0.65} />)}
+    </svg>
+  );
+}
+
+export function Vision() {
+  const mask = "radial-gradient(ellipse 85% 75% at 60% 85%, #000 0%, transparent 100%)";
+  return (
+    <section data-theme="dark" className="relative isolate overflow-hidden bg-graphite px-6 pt-20 pb-72 text-paper md:px-12 md:pt-24 md:pb-[25rem]">
+      <style>{css}</style>
+
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <div className="absolute inset-0" style={{ maskImage: mask, WebkitMaskImage: mask }}>
+          <Waves />
+        </div>
+        <div className="absolute inset-0" style={{ backgroundImage: "radial-gradient(rgba(255,255,255,0.09) 1px, transparent 1.5px)", backgroundSize: "26px 26px", maskImage: "radial-gradient(ellipse 50% 60% at 85% 20%, #000, transparent 100%)", WebkitMaskImage: "radial-gradient(ellipse 50% 60% at 85% 20%, #000, transparent 100%)" }} />
+        <div className="absolute -top-40 -left-32 h-[480px] w-[620px] rounded-full opacity-[0.06] blur-[110px]" style={{ background: "radial-gradient(circle, #fff, transparent 70%)" }} />
+      </div>
+
+      <div className="mx-auto grid max-w-[1400px] items-center gap-12 md:grid-cols-12 md:gap-8">
+        <div className="md:col-span-5">
+          <p className="font-mono text-xs tracking-[0.3em] uppercase opacity-60">05 â€” Notre vision</p>
+          <HoverText as="h2" className="font-display mt-5 text-[clamp(1.625rem,2.8vw,2.5rem)] leading-[1.1] font-semibold tracking-tight text-balance">
+            Construire une fois, amÃ©liorer pour toujours.
+          </HoverText>
+          <div className="mt-8">
+            {pillars.map((p) => (
+              <div key={p.n} className="group border-t border-white/15 py-5 transition-colors duration-500 last:border-b">
+                <div className="flex items-baseline gap-4">
+                  <span className="font-mono text-[0.65rem] tracking-[0.3em] opacity-40">{p.n}</span>
+                  <h3 className="font-display text-base font-semibold tracking-tight md:text-lg">{p.t}</h3>
+                </div>
+                <p className="mt-2 pl-9 text-[0.8rem] leading-relaxed text-paper/60 transition-colors duration-500 group-hover:text-paper/90 md:text-sm">{p.d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div aria-hidden="true" className="hidden md:col-span-7 md:col-start-6 md:block">
+          <div className="rounded-2xl border border-white/10 bg-ink/40 p-6 backdrop-blur-sm">
+            <div className="flex items-center justify-between font-mono text-[0.65rem] tracking-[0.3em] uppercase opacity-50">
+              <span>Un outil, plusieurs versions</span>
+              <span className="relative h-3 w-8">
+                {layers.map((_, i) => (
+                  <span key={i} className="vis-a absolute inset-0 text-right opacity-0" style={{ animation: `vv${i} 12s ease-out infinite` }}>v{i + 1}</span>
+                ))}
+              </span>
+            </div>
+
+            <div className="relative mx-auto mt-4 h-64 w-full" style={{ perspective: "1100px" }}>
+              <div className="absolute top-1/2 left-1/2 h-40 w-72" style={{ transformStyle: "preserve-3d", transform: "translate(-50%,-30%) rotateX(58deg) rotateZ(-32deg)" }}>
+                {layers.map((l, i) => (
+                  <div key={l} className="vis-a absolute inset-0 flex items-end rounded-xl border border-white/25 p-3 opacity-0" style={{ animation: `vl${i} 12s ease-out infinite`, background: `rgba(255,255,255,${0.04 + i * 0.03})`, boxShadow: "0 18px 30px -18px rgba(0,0,0,0.7)", backdropFilter: "blur(2px)" }}>
+                    <span className="font-mono text-[0.65rem] tracking-[0.2em] uppercase opacity-70">{i === 0 ? l : `+ ${l}`}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-2 border-t border-white/10 pt-5">
+              <div className="mb-3 font-mono text-[0.65rem] tracking-[0.3em] uppercase opacity-50">Les tÃ¢ches rÃ©pÃ©titives, prises en charge</div>
+              <div className="relative h-10">
+                <span className="absolute inset-x-0 top-1/2 h-px bg-white/15" />
+                {chips.map((c, i) => (
+                  <span key={c} className="vis-a absolute top-1/2 w-[110px] -translate-y-1/2 rounded-md border border-white/20 bg-graphite px-3 py-1.5 text-center text-[0.7rem] opacity-0" style={{ animation: `vc${i} 9s linear infinite`, animationDelay: `${i * -3}s` }}>{c}</span>
+                ))}
+                <span className="absolute top-1/2 right-0 flex -translate-y-1/2 items-center gap-2.5 rounded-md border border-white/40 bg-white/10 px-4 py-2 text-[0.7rem] font-medium">
+                  <span className="vis-a size-2 rounded-full bg-paper" style={{ animation: "vp 2.4s ease-in-out infinite" }} />
+                  Lâ€™essentiel
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <SectionFade to="var(--color-paper)" />
+    </section>
+  );
+}
